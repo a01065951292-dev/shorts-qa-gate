@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Unit and integration tests
+        run: pytest -q
+
+      - name: CLI smoke test on a generated clip
+        run: |
+          ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -f lavfi -i "testsrc2=size=1080x1920:rate=30:duration=20" \
+            -f lavfi -i "sine=frequency=300:sample_rate=48000:duration=20" \
+            -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
+            -c:a aac -b:a 128k -shortest smoke.mp4
+          printf '1\n00:00:01,000 --> 00:00:03,000\n안녕하세요\n' > smoke.srt
+          shorts-qa-gate check smoke.mp4 --subs smoke.srt \
+            --sheet-width 320 --json qa/report.json --no-color
+          python - <<'PY'
+          import json, pathlib
+          report = json.loads(pathlib.Path("qa/report.json").read_text())
+          assert report["verdict"] in ("pass", "warn"), report["verdict"]
+          assert report["media"]["width"] == 1080
+          assert any(c["name"] == "safe-zone" for c in report["checks"])
+          print("smoke ok:", report["verdict"])
+          PY
+
+      - name: Presets table
+        run: shorts-qa-gate presets
