@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shorts-qa-gate"
+version = "0.1.0"
+description = "Pre-flight QA gate for vertical short-form video: aspect ratio, duration, LUFS loudness, safe-zone stills and subtitle timing."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "shorts-qa-gate contributors" }]
+keywords = ["shorts", "reels", "tiktok", "ffmpeg", "video-qa", "subtitles", "loudness"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Multimedia :: Video",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+shorts-qa-gate = "shorts_qa_gate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
