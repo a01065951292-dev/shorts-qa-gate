@@ -7,7 +7,7 @@ name = "shorts-qa-gate"
 version = "0.1.0"
 description = "Pre-flight QA gate for vertical short-form video: aspect ratio, duration, LUFS loudness, safe-zone stills and subtitle timing."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "shorts-qa-gate contributors" }]
 keywords = ["shorts", "reels", "tiktok", "ffmpeg", "video-qa", "subtitles", "loudness"]

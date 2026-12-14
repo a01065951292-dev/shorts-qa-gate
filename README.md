@@ -31,7 +31,7 @@ hook without anyone reading the output.
 
 - **No Python dependencies.** FFmpeg (with `ffprobe`) is the only requirement.
 - **Nothing leaves your machine.** No API keys, no upload, no telemetry.
-- **Python 3.9+**, Linux / macOS / Windows.
+- **Python 3.10+**, Linux / macOS / Windows.
 
 ---
 
