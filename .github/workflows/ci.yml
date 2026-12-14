@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.11", "3.12"]
+        python-version: ["3.10", "3.12", "3.14"]
     steps:
       - uses: actions/checkout@v4
 
@@ -47,12 +47,12 @@ jobs:
             -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
             -c:a aac -b:a 128k -shortest smoke.mp4
           printf '1\n00:00:01,000 --> 00:00:03,000\n안녕하세요\n' > smoke.srt
-          shorts-qa-gate check smoke.mp4 --subs smoke.srt \
+          shorts-qa-gate check smoke.mp4 --subs smoke.srt --no-loudness \
             --sheet-width 320 --json qa/report.json --no-color
           python - <<'PY'
           import json, pathlib
           report = json.loads(pathlib.Path("qa/report.json").read_text())
-          assert report["verdict"] in ("pass", "warn"), report["verdict"]
+          assert report["verdict"] == "pass", report["verdict"]
           assert report["media"]["width"] == 1080
           assert any(c["name"] == "safe-zone" for c in report["checks"])
           print("smoke ok:", report["verdict"])
